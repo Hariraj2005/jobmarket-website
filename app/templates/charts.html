@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block content %}
+<h2>{{ title }}</h2>
+<p class="text-muted">{{ note }}</p>
+<div class="row g-3 mb-3">
+  {% for label, value in cards %}
+  <div class="col-sm-6"><div class="card card-body"><div class="text-muted">{{ label }}</div>
+    <div class="fs-3">{{ value }}</div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  {% for c in charts %}<div class="col-lg-6"><div class="card card-body">
+    <div id="chart{{ loop.index0 }}"></div></div></div>{% endfor %}
+</div>
+<script>
+  {{ charts|tojson }}.forEach((c, i) => Plotly.newPlot("chart" + i,
+    [{type: "bar", orientation: "h", x: c.values, y: c.labels}],
+    {title: {text: c.title}, xaxis: {title: {text: c.unit}},
+     yaxis: {autorange: "reversed", automargin: true}, margin: {r: 10}},
+    {responsive: true}));
+</script>
+{% endblock %}

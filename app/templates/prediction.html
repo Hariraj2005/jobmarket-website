@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block content %}
+<h2>Skill Demand Prediction</h2>
+{% if not ready %}
+  <div class="alert alert-warning">Run <code>python -m src.download_hn</code> and then
+    <code>python -m src.forecast</code>, then reload this page.</div>
+{% else %}
+  <p class="text-muted">Source: Hacker News hiring posts up to {{ end }}. The prediction is for
+    {{ target }} and is an estimate, not a fact.</p>
+  <form class="mb-3"><select class="form-select w-auto" name="skill" onchange="this.form.submit()">
+    {% for s in skills %}<option {% if s == skill %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select></form>
+  <div id="trend" class="card card-body mb-3"></div>
+  <h5>Current and predicted demand (% of posts)</h5>
+  <div class="table-responsive"><table class="table table-sm">
+    <tr><th>Skill</th><th>Last 12 months</th><th>Predicted</th><th>Method</th>
+        <th>Test error (MAE)</th><th>Baseline MAE</th></tr>
+    {% for r in rows %}<tr><td>{{ r.skill }}</td><td>{{ "%.2f"|format(r.current) }}</td>
+      <td>{{ "%.2f"|format(r.predicted) }}</td><td>{{ r.model }}</td>
+      <td>{{ "%.2f"|format(r.test_mae) }}</td><td>{{ "%.2f"|format(r.baseline_mae) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <h5>Rising skills (past data, not a prediction)</h5>
+  <ul>{% for s, v in emerging %}<li>{{ s }}: +{{ v }} points in the last 12 months</li>{% endfor %}</ul>
+  <script>
+    Plotly.newPlot("trend", [
+      {x: {{ months|tojson }}, y: {{ history|tojson }}, name: "Historical", mode: "lines"},
+      {x: [{{ target|tojson }}], y: [{{ predicted }}], name: "Predicted", mode: "markers",
+       marker: {size: 12}}],
+      {title: {text: {{ skill|tojson }}}, yaxis: {title: {text: "% of posts"}}}, {responsive: true});
+  </script>
+{% endif %}
+{% endblock %}

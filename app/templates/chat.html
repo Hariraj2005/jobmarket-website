@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block content %}
+<h2>AI Career Chatbot</h2>
+<p class="text-muted">A rule-based assistant that answers from this project's data. Type "help" to see what it can do.</p>
+<div id="log" class="card card-body mb-3" style="min-height:16rem; white-space:pre-wrap"></div>
+<form id="form" class="d-flex gap-2">
+  <input id="question" class="form-control" maxlength="1000" value="{{ question }}"
+    placeholder="Which skills are required for a Data Analyst?">
+  <button id="send" class="btn btn-primary">Send</button>
+</form>
+<script>
+  const history_ = [], log = document.getElementById("log");
+  const box = document.getElementById("question"), send = document.getElementById("send");
+  function show(who, text) {
+    const p = document.createElement("p");
+    p.textContent = who + ": " + text;   // textContent never runs HTML
+    log.appendChild(p);
+    return p;
+  }
+  document.getElementById("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const question = box.value.trim();
+    if (!question) return;
+    show("You", question);
+    box.value = "";
+    send.disabled = true;
+    const waiting = show("Assistant", "thinking...");
+    try {
+      const res = await fetch("/api/chat", {method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({question, history: history_})});
+      const out = await res.json();
+      waiting.textContent = "Assistant: " + (out.answer || out.error);
+      if (out.answer) history_.push({role: "user", content: question},
+                                    {role: "assistant", content: out.answer});
+    } catch (e) {
+      waiting.textContent = "Assistant: could not reach the server.";
+    }
+    send.disabled = false;
+  });
+</script>
+{% endblock %}

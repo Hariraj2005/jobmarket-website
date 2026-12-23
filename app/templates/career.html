@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block content %}
+<h2>Career Recommendation</h2>
+<form class="row g-2 mb-4">
+  <div class="col-md-4"><select class="form-select" name="role">
+    {% for r in roles %}<option {% if r == role %}selected{% endif %}>{{ r }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-6"><input class="form-control" name="have" value="{{ have }}"
+    placeholder="Your skills, e.g. python, excel"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Check</button></div>
+</form>
+<a class="btn btn-outline-primary mb-3" href="{{ url_for('chat_page', q='Make me a learning roadmap for ' ~ role ~ '. I already know: ' ~ (have or 'nothing yet') ~ '.') }}">Get a learning roadmap</a>
+<div class="row g-3">
+  <div class="col-md-6"><h5>Most requested for {{ role }}</h5>
+    <table class="table table-sm">{% for r in required %}
+      <tr><td>{{ r.skill }}</td><td>{{ r.percent }}% of postings</td></tr>{% endfor %}</table></div>
+  <div class="col-md-6">
+    <h5>You have</h5><p>{% for s in got %}<span class="badge bg-success me-1">{{ s }}</span>
+      {% else %}none of these yet{% endfor %}</p>
+    <h5>Learn next</h5><ol>{% for s in missing %}<li>{{ s }}</li>{% endfor %}</ol>
+    {% if match %}<h5>Roles your skills resemble</h5>
+      <ul>{% for name, p in match %}<li>{{ name }} ({{ (p * 100)|round|int }}%)</li>{% endfor %}</ul>
+      <p class="text-muted small">A rough suggestion from a model with modest accuracy.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
